@@ -1,0 +1,533 @@
+/* ==================== APP CONTAINER ==================== */
+.app {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ==================== ENVELOPE ==================== */
+.envelope-scene {
+  perspective: 1000px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  animation: envelopeEntrance 0.8s ease-out;
+}
+
+@keyframes envelopeEntrance {
+  0% { opacity: 0; transform: scale(0.5) translateY(40px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.envelope-wrapper {
+  position: relative;
+  width: 300px;
+  height: 200px;
+}
+
+/* Main envelope rectangle */
+.envelope-body {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 180px;
+  background: linear-gradient(175deg, #c9ba8e 0%, #bfb080 40%, #b8a874 100%);
+  border-radius: 3px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.12), 0 2px 10px rgba(0,0,0,0.06);
+  z-index: 2;
+}
+
+/* Inner shadow on body for depth */
+.envelope-body::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40%;
+  background: linear-gradient(180deg, rgba(0,0,0,0.03) 0%, transparent 100%);
+  border-radius: 3px 3px 0 0;
+}
+
+.envelope-back {
+  display: none;
+}
+
+/* Hide side flaps - not needed in new design */
+.envelope-flap-left,
+.envelope-flap-right {
+  display: none;
+}
+
+/* Top flap - triangular, points DOWN like a real envelope */
+.envelope-flap-top {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 300px;
+  height: 120px;
+  clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+  background: linear-gradient(180deg, #b0a370 0%, #a59768 50%, #9a8c60 100%);
+  z-index: 3;
+  transform-origin: top center;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Subtle fold line on flap */
+.envelope-flap-top::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(0,0,0,0.06);
+}
+
+.envelope-wrapper.opened .envelope-flap-top {
+  transform: rotateX(-180deg);
+  z-index: 0;
+}
+
+/* Heart seal - sits at the tip of the flap triangle */
+.heart-seal {
+  position: absolute;
+  top: 124px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: 32px;
+  height: 32px;
+  transition: opacity 0.3s ease 0.1s;
+}
+
+.envelope-wrapper.opened .heart-seal {
+  opacity: 0;
+}
+
+.heart-seal svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.12));
+}
+
+/* Letter that slides out */
+.letter-preview {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 260px;
+  height: 130px;
+  background: #fffefa;
+  border-radius: 2px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.25s, opacity 0.5s ease 0.3s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.envelope-wrapper.opened .letter-preview {
+  transform: translateX(-50%) translateY(-200px);
+  opacity: 0;
+}
+
+.letter-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.letter-line {
+  height: 2px;
+  background: #e0d0d0;
+  border-radius: 1px;
+}
+
+.letter-line:nth-child(1) { width: 100px; }
+.letter-line:nth-child(2) { width: 140px; }
+.letter-line:nth-child(3) { width: 80px; }
+
+/* Tap hint */
+.tap-hint {
+  margin-top: 32px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--text-medium);
+  letter-spacing: 0.5px;
+  opacity: 0.7;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+/* ==================== CARD (PUZZLE STAGE) ==================== */
+.card-scene {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: 20px;
+  padding: 32px 24px 28px;
+  width: 340px;
+  max-width: 90vw;
+  box-shadow: 0 12px 48px rgba(0,0,0,0.08), 0 2px 12px rgba(0,0,0,0.04);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.card-title {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--text-dark);
+  letter-spacing: 0.3px;
+}
+
+/* ==================== PUZZLE ==================== */
+.puzzle-container {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f8f0f0;
+  touch-action: none;
+}
+
+.puzzle-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  gap: 2px;
+}
+
+.puzzle-cell {
+  background: #f0e8e8;
+  position: relative;
+  border-radius: 2px;
+}
+
+.puzzle-piece {
+  width: 100%;
+  height: 100%;
+  background-size: 280px 280px;
+  cursor: grab;
+  border-radius: 2px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  position: relative;
+}
+
+.puzzle-piece:active {
+  cursor: grabbing;
+  transform: scale(1.06);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+  z-index: 10;
+}
+
+.puzzle-piece.dragging {
+  opacity: 0.6;
+  transform: scale(1.06);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+  z-index: 10;
+}
+
+.puzzle-piece.correct {
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.3);
+}
+
+.puzzle-cell.drag-over {
+  background: rgba(192, 84, 94, 0.1);
+}
+
+/* Reference image */
+.reference-toggle {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--text-medium);
+  background: none;
+  border: none;
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+  padding: 4px 0;
+  font-family: var(--sans);
+  letter-spacing: 0.3px;
+  transition: border-color 0.2s;
+}
+
+.reference-toggle:hover {
+  border-bottom-color: var(--text-medium);
+}
+
+.reference-image {
+  width: 120px;
+  height: 120px;
+  border-radius: 8px;
+  object-fit: cover;
+  margin-top: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  animation: fadeIn 0.3s ease;
+}
+
+/* Puzzle complete state */
+.puzzle-complete-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.puzzle-complete-overlay img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: revealImage 0.8s ease-out;
+}
+
+@keyframes revealImage {
+  0% { opacity: 0; transform: scale(1.05); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ==================== VALENTINE QUESTION ==================== */
+.valentine-scene {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.8s ease-out;
+}
+
+.valentine-card {
+  background: var(--card-bg);
+  border-radius: 20px;
+  padding: 36px 28px 32px;
+  width: 340px;
+  max-width: 90vw;
+  box-shadow: 0 12px 48px rgba(0,0,0,0.08), 0 2px 12px rgba(0,0,0,0.04);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.valentine-photo {
+  width: 240px;
+  height: 240px;
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.valentine-subtitle {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--text-medium);
+  text-align: center;
+}
+
+.valentine-question {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-dark);
+  text-align: center;
+}
+
+.yes-button {
+  margin-top: 4px;
+  background: linear-gradient(135deg, #e8a0a8, #c0545e);
+  color: #fff;
+  border: none;
+  border-radius: 30px;
+  padding: 14px 48px;
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 16px rgba(192,84,94,0.25);
+}
+
+.yes-button:active {
+  transform: scale(0.96);
+  box-shadow: 0 2px 8px rgba(192,84,94,0.2);
+}
+
+/* ==================== CELEBRATION ==================== */
+.celebration-scene {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  animation: fadeIn 0.6s ease-out;
+  position: relative;
+}
+
+.celebration-text {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--text-dark);
+  text-align: center;
+  animation: celebrationText 0.8s ease-out;
+}
+
+@keyframes celebrationText {
+  0% { opacity: 0; transform: translateY(20px) scale(0.9); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.celebration-photo {
+  width: 280px;
+  height: 280px;
+  border-radius: 16px;
+  object-fit: cover;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+  animation: celebrationPhoto 1s ease-out 0.3s both;
+}
+
+@keyframes celebrationPhoto {
+  0% { opacity: 0; transform: scale(0.8) rotate(-3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.reset-button {
+  background: none;
+  border: none;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--text-medium);
+  cursor: pointer;
+  padding: 8px 16px;
+  letter-spacing: 0.5px;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.reset-button:hover {
+  opacity: 1;
+}
+
+/* ==================== CONFETTI ==================== */
+.confetti-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 100;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -20px;
+  width: 8px;
+  height: 8px;
+  opacity: 0;
+  animation: confettiFall linear forwards;
+}
+
+@keyframes confettiFall {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100vh) rotate(720deg) scale(0.5);
+  }
+}
+
+/* ==================== FLOATING HEARTS (subtle) ==================== */
+.floating-hearts {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.floating-heart {
+  position: absolute;
+  bottom: -30px;
+  opacity: 0;
+  animation: floatUp linear infinite;
+}
+
+.floating-heart svg {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes floatUp {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(0deg) scale(0.5);
+  }
+  10% {
+    opacity: 0.15;
+  }
+  90% {
+    opacity: 0.15;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100vh) rotate(45deg) scale(1);
+  }
+}
